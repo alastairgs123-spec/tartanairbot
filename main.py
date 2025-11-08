@@ -16,7 +16,6 @@ AIRLINE_ID = "6564"  # Tartan Air
 API_URL = f"https://fshub.io/api/v3/airline/{AIRLINE_ID}/flight"
 API_TOKEN = os.getenv("FSHUB_API_KEY")
 
-
 # === Modal for username input ===
 class VerifyModal(discord.ui.Modal, title="Tartan Air Verification"):
     username = discord.ui.TextInput(
@@ -110,14 +109,16 @@ async def postverify(interaction: discord.Interaction):
     await interaction.response.send_message(embed=embed, view=VerifyView())
 
 
-# === Sync commands on startup ===
+# === Auto sync (guild + global) ===
 @bot.event
 async def on_ready():
     await bot.wait_until_ready()
     try:
         guild = discord.Object(id=1434602097906552994)  # 🔧 replace with your server ID
-        synced = await bot.tree.sync(guild=guild)
-        print(f"✅ Synced {len(synced)} command(s) to guild {guild.id}")
+        guild_synced = await bot.tree.sync(guild=guild)
+        global_synced = await bot.tree.sync()
+        print(f"✅ Synced {len(guild_synced)} guild command(s) to {guild.id}")
+        print(f"🌍 Synced {len(global_synced)} global command(s)")
     except Exception as e:
         print(f"❌ Error syncing commands: {e}")
     print(f"🟢 Logged in as {bot.user}")
@@ -125,6 +126,8 @@ async def on_ready():
 
 if __name__ == "__main__":
     bot.run(os.getenv("BOT_TOKEN"))
+
+
 
 
 
